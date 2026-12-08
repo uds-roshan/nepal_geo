@@ -1,0 +1,23 @@
+{
+  "name": "nepal_geo",
+  "version": "0.1.0",
+  "description": "Offline Nepal place lookup: point to ward, municipality, district and province; search, outlines and neighbours. Zero dependencies, Node and browser.",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": { "types": "./index.d.ts", "default": "./src/index.js" },
+    "./tools.json": "./schemas/tools.json",
+    "./package.json": "./package.json"
+  },
+  "files": ["src", "data", "schemas", "index.d.ts", "README.md", "LICENSE", "NOTICE"],
+  "sideEffects": false,
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node --test test/api.test.js",
+    "bench": "node test/bench.mjs"
+  },
+  "keywords": ["nepal", "geocoding", "reverse-geocoding", "ward", "municipality", "district", "province", "offline", "geojson", "postal-code"],
+  "author": "Roshan Bhusal",
+  "license": "MIT"
+}

@@ -5,3 +5,5 @@ build/
 *.tgz
 .packages
 pubspec.lock
+js/data/
+dart/data/

@@ -1,0 +1,24 @@
+name: nepal_geo
+description: >-
+  Offline Nepal place lookup. Point to ward, municipality, district and province with
+  postal codes; typo-tolerant English/Nepali search; outlines, neighbours and point-in-area.
+  No network, no dependencies.
+version: 0.1.0
+topics: [nepal, geocoding, offline, geojson, maps]
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  assets:
+    - data/
+    - data/geo/

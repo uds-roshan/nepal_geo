@@ -1,23 +1,56 @@
 {
   "name": "nepal_geo",
-  "version": "0.1.0",
+  "version": "1.2.1",
   "description": "Offline Nepal place lookup: point to ward, municipality, district and province; search, outlines and neighbours. Zero dependencies, Node and browser.",
+  "keywords": [
+    "nepal",
+    "geocoding",
+    "reverse-geocoding",
+    "ward",
+    "municipality",
+    "district",
+    "province",
+    "offline",
+    "geojson",
+    "postal-code"
+  ],
+  "homepage": "https://bhusalroshan.com.np/tools/nepal-geo",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/uds-roshan/nepal_geo.git",
+    "directory": "js"
+  },
+  "bugs": {
+    "url": "https://github.com/uds-roshan/nepal_geo/issues"
+  },
+  "license": "MIT",
+  "author": "Roshan Bhusal",
   "type": "module",
   "main": "./src/index.js",
   "types": "./index.d.ts",
   "exports": {
-    ".": { "types": "./index.d.ts", "default": "./src/index.js" },
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./src/index.js"
+    },
     "./tools.json": "./schemas/tools.json",
     "./package.json": "./package.json"
   },
-  "files": ["src", "data", "schemas", "index.d.ts", "README.md", "LICENSE", "NOTICE"],
+  "files": [
+    "src",
+    "data",
+    "schemas",
+    "index.d.ts",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
   "sideEffects": false,
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "test": "node --test test/api.test.js",
     "bench": "node test/bench.mjs"
-  },
-  "keywords": ["nepal", "geocoding", "reverse-geocoding", "ward", "municipality", "district", "province", "offline", "geojson", "postal-code"],
-  "author": "Roshan Bhusal",
-  "license": "MIT"
+  }
 }

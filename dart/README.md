@@ -8,7 +8,7 @@ Offline place lookup for Nepal, for Flutter: turn a point into its ward, municip
 
 ```yaml
 dependencies:
-  nepal_geo: ^0.1.0
+  nepal_geo: ^1.2.1
 ```
 
 ```dart

@@ -3,7 +3,10 @@ description: >-
   Offline Nepal place lookup. Point to ward, municipality, district and province with
   postal codes; typo-tolerant English/Nepali search; outlines, neighbours and point-in-area.
   No network, no dependencies.
-version: 0.1.0
+version: 1.2.1
+homepage: https://bhusalroshan.com.np/tools/nepal-geo
+repository: https://github.com/uds-roshan/nepal_geo
+issue_tracker: https://github.com/uds-roshan/nepal_geo/issues
 topics: [nepal, geocoding, offline, geojson, maps]
 
 environment:

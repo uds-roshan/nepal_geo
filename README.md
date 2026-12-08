@@ -1,49 +1,104 @@
 # nepal_geo
 
-Offline Nepal place lookup in two packages with the same API and the same results:
+Offline place lookup for Nepal, for JavaScript and Flutter.
 
-- [`js/`](js/): npm package `nepal_geo` (ESM, zero dependencies, Node 18+ and browsers)
-- [`dart/`](dart/): Flutter package `nepal_geo` (assets, no dependencies beyond Flutter)
+Give it a point and get back the ward, municipality, district and province, with English and Nepali names and postal codes. You can also search places by name, list children and neighbours, get GeoJSON outlines and check which points fall inside an area. Everything runs locally: the data ships inside the package and no network calls are made.
 
-There are eight tool-style calls: `locate`, `search`, `get`, `parent`, `children`, `neighbors`, `outline`, `within`. See each package's README.
+- All 7 provinces, 77 districts, 753 municipalities and 6,720 wards
+- About 0.2 ms per lookup, with no dependencies
+- The same API and the same results in both packages
+- JSON-Schema tool definitions, ready for AI agents
 
-## Layout
+| Package | Install | Docs |
+|---|---|---|
+| npm (Node 18+, browsers) | `npm install nepal_geo` | [js/README.md](js/README.md) |
+| pub.dev (Flutter) | `flutter pub add nepal_geo` | [dart/README.md](dart/README.md) |
 
-| Path | What |
-|---|---|
-| `tools/` | export from the local PostGIS service, bundle builder, fixtures, package sync |
-| `data/` | generated bundle: `index.json` (names, hierarchy, postal codes, areas, neighbours) and `geo/*.bin` (one file per province and per district; shared-arc geometry, lossless on a 1e-5° grid) |
-| `fixtures/` | `points.json` (8,500 ground-truth points from full-resolution PostGIS), `cases.json` (API cases), `golden.json` (JS answers that Dart must match exactly) |
+## Quick start
 
-## Rebuild
+JavaScript:
 
-The PostGIS database must be running (`docker compose up -d db` in the source service).
+```js
+import { locate, search } from 'nepal_geo';
 
-```sh
-node tools/build.mjs --export     # SQL export -> data/
-node tools/fixtures.mjs --export  # ground truth -> fixtures/points.json
-node tools/sync.mjs               # data -> js/data, dart/data; tool schemas
-node tools/golden.mjs             # fixtures/golden.json from the JS package
-(cd js && npm test)
-(cd dart && flutter test)
+const place = await locate({ lat: 27.9775008, lon: 83.1766748 });
+place.label;                  // "Sandhikharka-4, Arghakhanchi, Lumbini"
+place.ward.postal_code;       // "5050404"
+
+const hits = await search({ query: 'sandikharka' });
+hits.results[0].id;           // "NP0550302"
 ```
 
-## Results (2026-12-08)
+Flutter:
 
-Agreement with PostGIS `ST_Covers` on full-resolution geometry, over 8,500 points: 6,000 random points in Nepal, 2,000 points 2–60 m from a ward or municipality border, and 500 points outside Nepal. JS and Dart give identical results.
+```dart
+import 'package:nepal_geo/nepal_geo.dart';
 
-| Level | Random | Near borders | All |
-|---|---|---|---|
-| inside / outside Nepal | 100% | 100% | 100% (8500/8500) |
-| province | 100% | 100% | 100% |
-| district | 100% | 100% | 100% |
-| municipality | 100% | 99.95% | 99.99% (7978/7979) |
-| ward | 100% | 99.60% | 99.90% (7971/7979) |
+final place = await nepalGeo.locate(lat: 27.9775008, lon: 83.1766748);
+print(place['label']);        // Sandhikharka-4, Arghakhanchi, Lumbini
+```
 
-All 9 disagreements are within about 3 m of a border, which is the limit of the 1e-5° grid. Every one of them is flagged `near-border` or `approximate`; none is reported as `exact`.
+## The eight calls
 
-Speed (Node 22 / Dart VM on this machine): a warm `locate` takes 0.18–0.24 ms. Loading the index takes about 80 ms in Node (once). Loading a district file takes about 3 ms (once each). `search` takes 0.5 ms.
+| Call | What it returns |
+|---|---|
+| `locate({lat, lon, accuracy_m?})` | Ward, municipality, district and province of a point, plus a confidence (`exact`, `near-border` or `approximate`) |
+| `search({query, level?, limit?})` | Ranked matches by English or Nepali name (typos allowed), ward ("Sandhikharka 4"), id or postal code |
+| `get({id})` | Full details: names, type, postal code, area in km², ward count, parents |
+| `parent({id})` | The area one level up |
+| `children({id})` | The areas one level down (wards in number order) |
+| `neighbors({id})` | Areas of the same level that share a border |
+| `outline({id})` | GeoJSON Feature with bbox and label point |
+| `within({id, points})` | Which points are inside an area and which are outside |
 
-Size: data 5.6 MB (index 262 KB, or 86 KB gzipped; geometry 5.4 MB). The npm tarball is 5.0 MB (5.8 MB unpacked) and the pub archive 4 MB.
+IDs look like `NP05` (province), `NP0550` (district), `NP0550302` (municipality) and `NP0550302-04` (ward).
 
-MIT © Roshan Bhusal. Data credits are in [NOTICE](NOTICE).
+## Accuracy
+
+Results were checked against PostGIS `ST_Covers` on the full-resolution boundaries, using 8,500 test points:
+
+| Level | Random points | Points near borders |
+|---|---|---|
+| province, district | 100% | 100% |
+| municipality | 100% | 99.95% |
+| ward | 100% | 99.60% |
+
+The few disagreements are all within about 3 m of a border. `locate` flags every one of them as `near-border` or `approximate`.
+
+Province, district and municipality borders are official. Ward lines are community data, not legal records. Where they disagree with the municipality border or leave a gap, `locate` returns `ward: null` with the possible or nearest wards; it does not guess.
+
+## Repository layout
+
+```
+js/         npm package (source, typings, tests)
+dart/       Flutter package (source, tests, example)
+data/       generated data bundle shared by both packages
+fixtures/   test points with PostGIS ground truth, API cases, golden answers
+tools/      data export, bundle builder and fixture scripts
+```
+
+## Development
+
+Run the tests:
+
+```sh
+cd js && npm test
+cd dart && flutter test
+```
+
+Both test suites run the same `fixtures/golden.json`, so any difference between the JavaScript and Dart results fails the build.
+
+Rebuilding the data needs a PostGIS database with the boundary tables. Point `tools/pg.sh` at it with `DATABASE_URL` (or `NEPAL_GEO_SOURCE` for a docker compose project), then run:
+
+```sh
+node tools/build.mjs --export     # export from PostGIS and build data/
+node tools/fixtures.mjs --export  # regenerate the test points
+node tools/sync.mjs               # copy data into js/ and dart/, write tool schemas
+node tools/golden.mjs             # regenerate the golden answers from the JS package
+```
+
+Geometry is stored on a 0.00001° grid (about 1 m) in a compact binary format. Each district has one file, and a border shared by two areas is stored only once. The full bundle is 5.6 MB.
+
+## License
+
+MIT © Roshan Bhusal. Boundary data credits are in [NOTICE](NOTICE).
